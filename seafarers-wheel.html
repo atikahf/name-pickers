@@ -1,0 +1,836 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><style>:root{color-scheme:light}body{margin:0}</style>
+<title>Seafarer's Wheel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+:root {
+  --bg:#e8f1ef; --bg-img:linear-gradient(180deg, #d5e8e4, rgba(232,241,239,0) 380px);
+  --surface:#fbfdfc; --surface2:#eef5f3; --fg:#0e2f38; --muted:#476a72; --line:#b5cfca;
+  --accent:#0f6b7a; --accent-hover:#14808f; --accent-deep:#0a4c57; --accent-fg:#ffffff; --accent2:#b8321f;
+  --win:#e0a423; --win-glow:rgba(224,164,35,.55); --focus:#b8321f;
+  --stage-bg-c:#bfe0dc; --stage-bg:linear-gradient(180deg,#9fd1cf 0%,#d7ece8 100%);
+  --stage-deco:radial-gradient(160px 40px at 12% 94%, rgba(255,255,255,.45), transparent 70%), radial-gradient(200px 46px at 88% 90%, rgba(255,255,255,.4), transparent 70%);
+  --wood:#8a5a2b; --wood-dark:#4a2c12; --brass:#d9a441; --brass-dark:#8a5d12; --ticker-bg:rgba(255,255,255,.75);
+  --shadow:0 18px 40px -24px rgba(10,60,70,.6);
+  --font-display:'Pirata One','Georgia',serif; --font-body:'Alegreya Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --radius: 14px;
+  --radius-lg: 22px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg:#04131b; --bg-img:radial-gradient(900px 420px at 15% -10%, rgba(20,100,120,.35), transparent 60%);   --surface:#0a2230; --surface2:#0f2f40; --fg:#f1e8cf; --muted:#9fb7b4; --line:#1e4658;   --accent:#e5b64a; --accent-hover:#f2c862; --accent-deep:#8f6b14; --accent-fg:#1b1305; --accent2:#ff6b57;   --win:#ffd166; --win-glow:rgba(255,209,102,.5); --focus:#ffd166;   --stage-bg-c:#082a38; --stage-bg:linear-gradient(180deg,#0b3446 0%,#061c28 100%);   --stage-deco:radial-gradient(1.5px 1.5px at 14% 12%, #fff, transparent), radial-gradient(1px 1px at 70% 8%, #f1e8cf, transparent), radial-gradient(1.5px 1.5px at 92% 20%, #fff, transparent), radial-gradient(1px 1px at 30% 20%, #f1e8cf, transparent);   --wood:#9a6a38; --wood-dark:#3a210d; --brass:#e5b64a; --brass-dark:#7a5410; --ticker-bg:rgba(4,19,27,.72);   --shadow:0 18px 40px -22px rgba(0,0,0,.75); color-scheme: dark }
+}
+:root[data-theme="dark"] { --bg:#04131b; --bg-img:radial-gradient(900px 420px at 15% -10%, rgba(20,100,120,.35), transparent 60%);   --surface:#0a2230; --surface2:#0f2f40; --fg:#f1e8cf; --muted:#9fb7b4; --line:#1e4658;   --accent:#e5b64a; --accent-hover:#f2c862; --accent-deep:#8f6b14; --accent-fg:#1b1305; --accent2:#ff6b57;   --win:#ffd166; --win-glow:rgba(255,209,102,.5); --focus:#ffd166;   --stage-bg-c:#082a38; --stage-bg:linear-gradient(180deg,#0b3446 0%,#061c28 100%);   --stage-deco:radial-gradient(1.5px 1.5px at 14% 12%, #fff, transparent), radial-gradient(1px 1px at 70% 8%, #f1e8cf, transparent), radial-gradient(1.5px 1.5px at 92% 20%, #fff, transparent), radial-gradient(1px 1px at 30% 20%, #f1e8cf, transparent);   --wood:#9a6a38; --wood-dark:#3a210d; --brass:#e5b64a; --brass-dark:#7a5410; --ticker-bg:rgba(4,19,27,.72);   --shadow:0 18px 40px -22px rgba(0,0,0,.75); color-scheme: dark }
+*, *::before, *::after { box-sizing: border-box }
+[hidden] { display: none !important }
+html, body { margin: 0 }
+body {
+  background-color: var(--bg);
+  background-image: var(--bg-img);
+  background-repeat: no-repeat;
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.45;
+  padding-block: 20px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.app { max-width: 1240px; margin: 0 auto }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap }
+.top { margin-bottom: 16px }
+h1 { font-family: var(--font-display); font-weight: 600; font-size: clamp(1.8rem, 5vw, 2.8rem); line-height: 1.05; margin: 0; text-wrap: balance }
+.tag { color: var(--muted); margin: 8px 0 0; max-width: 52ch }
+.layout { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 18px; align-items: start }
+@media (max-width: 900px) { .layout { grid-template-columns: minmax(0, 1fr) } }
+
+.stage-card {
+  position: relative; min-width: 0; padding: 14px;
+  background-color: var(--stage-bg-c); background-image: var(--stage-deco), var(--stage-bg);
+  border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow); overflow: hidden;
+}
+.ticker {
+  font-family: var(--font-display); font-size: clamp(1.1rem, 3.6vw, 1.55rem); text-align: center;
+  min-height: 2.1em; line-height: 2.1; padding: 0 16px; margin: 0 auto 10px; max-width: 100%; width: max-content;
+  background: var(--ticker-bg); color: var(--fg); border-radius: 999px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.stage { min-width: 0 }
+.spinbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 14px }
+.clock {
+  font-family: var(--font-display); font-variant-numeric: tabular-nums; font-size: 1.6rem; min-width: 4.4ch; text-align: center;
+  padding: .3rem .9rem; border-radius: 12px; background: var(--surface); border: 1px solid var(--line);
+}
+
+.btn {
+  font: inherit; font-weight: 600; color: var(--fg); background: var(--surface2); border: 1px solid var(--line);
+  border-radius: 999px; padding: .5rem .95rem; cursor: pointer; text-align: center;
+  transition: transform .08s ease, background .15s ease, border-color .15s ease;
+}
+.btn:hover { border-color: var(--accent) }
+.btn:active { transform: translateY(1px) }
+.btn:disabled { opacity: .5; cursor: not-allowed }
+.btn.small { padding: .3rem .7rem; font-size: .85rem }
+.btn:focus-visible, .chip:focus-visible, input:focus-visible, textarea:focus-visible, .sr:focus-visible + label { outline: 3px solid var(--focus); outline-offset: 2px }
+.spin {
+  flex: 1 1 220px; font-family: var(--font-display); font-weight: 600; font-size: 1.35rem; letter-spacing: .3px;
+  padding: .8rem 1.4rem; color: var(--accent-fg); background: var(--accent); border: 0;
+  box-shadow: 0 5px 0 var(--accent-deep), 0 12px 20px -10px rgba(0, 0, 0, .4);
+}
+.spin:hover { background: var(--accent-hover) }
+.spin:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--accent-deep) }
+.spin:disabled { opacity: .75; transform: translateY(2px); box-shadow: 0 3px 0 var(--accent-deep) }
+
+.result {
+  margin-top: 14px; padding: 12px 14px; background: var(--surface); border: 2px solid var(--win); border-radius: 14px;
+  display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: space-between;
+}
+.result-l { min-width: 0 }
+.lab { display: block; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted) }
+#winnerName { display: block; font-family: var(--font-display); font-weight: 600; font-size: clamp(1.5rem, 4.4vw, 2.1rem); line-height: 1.1; overflow-wrap: anywhere }
+.turn { display: flex; align-items: center; flex-wrap: wrap; gap: 8px }
+.turn-clock { font-family: var(--font-display); font-variant-numeric: tabular-nums; font-size: 1.6rem; min-width: 3.4ch }
+.turn.done .turn-clock { color: var(--accent2) }
+@media (prefers-reduced-motion: no-preference) { .turn.done .turn-clock { animation: blink 1s steps(2, jump-none) infinite } }
+@keyframes blink { 50% { opacity: .35 } }
+
+.panel { display: grid; gap: 14px; min-width: 0 }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; min-width: 0 }
+.card h2 { font-family: var(--font-display); font-weight: 600; font-size: 1.2rem; margin: 0 0 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap }
+.count { font-family: var(--font-body); font-weight: 600; font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums }
+textarea {
+  display: block; width: 100%; min-height: 15rem; resize: vertical; font: inherit; font-size: 14px; line-height: 1.5;
+  color: var(--fg); background: var(--surface2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px;
+}
+textarea.flash { animation: flash .5s ease }
+@keyframes flash { 0% { background: var(--win-glow) } 100% { background: var(--surface2) } }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
+.row.tools { margin-top: 10px }
+.row.mini { gap: 6px }
+.note { margin: 6px 0 0; font-size: .85rem; color: var(--muted) }
+.note:empty { display: none }
+.checks { display: grid; gap: 6px; margin-top: 10px }
+.check { display: flex; align-items: center; gap: 8px; cursor: pointer }
+.check input { width: 1.05rem; height: 1.05rem; accent-color: var(--accent) }
+.field { margin-bottom: 14px }
+.field label { display: block; font-weight: 700; margin-bottom: 6px }
+.unit { font-weight: 400; color: var(--muted); font-size: .85rem }
+input[type="number"] {
+  width: 5.5rem; font: inherit; color: var(--fg); background: var(--surface2); border: 1px solid var(--line);
+  border-radius: 10px; padding: .4rem .6rem; font-variant-numeric: tabular-nums;
+}
+.chips { display: flex; flex-wrap: wrap; gap: 6px }
+.chip { font: inherit; font-size: .85rem; padding: .25rem .65rem; border-radius: 999px; background: var(--surface2); border: 1px solid var(--line); color: var(--fg); cursor: pointer }
+.chip:hover { border-color: var(--accent) }
+.chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: transparent }
+.chip:disabled { opacity: .5; cursor: not-allowed }
+.history { display: grid; gap: 6px; max-height: 15rem; overflow: auto }
+.hrow { display: flex; gap: 10px; align-items: baseline; padding: 6px 10px; border-radius: 8px; background: var(--surface2); overflow-wrap: anywhere }
+.hrow .n { font-variant-numeric: tabular-nums; color: var(--muted); min-width: 2ch }
+
+.toast {
+  position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 20px);
+  background: var(--fg); color: var(--bg); padding: .55rem 1rem; border-radius: 999px; font-weight: 600; font-size: .9rem;
+  opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 70; max-width: calc(100vw - 32px); text-align: center;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0) }
+.confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 60 }
+
+.wheel-wrap { display: grid; place-items: center; width: 100% }
+canvas.wheel { display: block; max-width: 100% }
+
+</style>
+
+</head><body>
+<div class="app">
+  <header class="top">
+    <div>
+      <h1>Seafarer's Wheel</h1>
+      <p class="tag">A ship's helm that picks your crew. Paste the names, set the sailing time and give it a spin.</p>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="stage-card" aria-label="Picker">
+      <div class="ticker" id="ticker" aria-hidden="true"></div>
+      <div class="stage" id="stage"></div>
+      <div class="spinbar">
+        <button type="button" class="btn spin" id="spin">Set sail</button>
+        <div class="clock" id="clock" role="timer" aria-label="Sailing time" title="Sailing time">0:10</div>
+      </div>
+      <div class="result" id="result" hidden aria-live="polite">
+        <div class="result-l">
+          <span class="lab">Chosen by the sea</span>
+          <strong id="winnerName"></strong>
+          <p class="note" id="removeNote" hidden>This name leaves the list on the next spin.</p>
+        </div>
+        <div class="turn" id="turn" hidden>
+          <span class="turn-clock" id="turnClock">0:30</span>
+          <button type="button" class="btn small" id="turnToggle">Start turn timer</button>
+          <button type="button" class="btn small" id="turnReset">Reset</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <section class="card" aria-labelledby="h-names">
+        <h2 id="h-names">Names <span class="count" id="count"></span></h2>
+        <label class="sr" for="names">Paste names, one per line</label>
+        <textarea id="names" spellcheck="false" autocomplete="off" placeholder="Paste names here, one per line. Commas work too."></textarea>
+        <div class="row tools">
+          <button type="button" class="btn small lock" id="shuffleBtn">Shuffle list</button>
+          <button type="button" class="btn small lock" id="sortBtn">Sort A to Z</button>
+          <button type="button" class="btn small lock" id="sampleBtn">Load samples</button>
+          <label class="btn small" for="file">Import .txt or .csv</label>
+          <input type="file" id="file" class="sr" accept=".txt,.csv,text/plain,text/csv">
+          <button type="button" class="btn small lock" id="clearBtn">Clear</button>
+        </div>
+        <p class="note" id="dupNote"></p>
+        <div class="checks">
+          <label class="check"><input type="checkbox" id="dedupe" class="lock"> Ignore duplicates</label>
+          <label class="check"><input type="checkbox" id="removeWin"> Remove each winner from the list</label>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="h-timers">
+        <h2 id="h-timers">Timers</h2>
+        <div class="field">
+          <label for="dur">Sailing time <span class="unit">seconds</span></label>
+          <div class="row">
+            <input type="number" id="dur" class="lock" min="2" max="120" step="1" value="10" inputmode="numeric">
+            <div class="chips" role="group" aria-label="Sailing time presets">
+              <button type="button" class="chip lock" data-dur="5">5s</button>
+              <button type="button" class="chip lock" data-dur="10">10s</button>
+              <button type="button" class="chip lock" data-dur="20">20s</button>
+              <button type="button" class="chip lock" data-dur="30">30s</button>
+              <button type="button" class="chip lock" data-dur="60">60s</button>
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="turnSecs">Winner's turn timer <span class="unit">seconds, 0 is off</span></label>
+          <div class="row">
+            <input type="number" id="turnSecs" min="0" max="3600" step="5" value="0" inputmode="numeric">
+            <div class="chips" role="group" aria-label="Turn timer presets">
+              <button type="button" class="chip" data-turn="0">Off</button>
+              <button type="button" class="chip" data-turn="30">30s</button>
+              <button type="button" class="chip" data-turn="60">1 min</button>
+              <button type="button" class="chip" data-turn="120">2 min</button>
+              <button type="button" class="chip" data-turn="300">5 min</button>
+            </div>
+          </div>
+        </div>
+        <label class="check"><input type="checkbox" id="sound" checked> Sound effects</label>
+      </section>
+
+      <section class="card" aria-labelledby="h-hist">
+        <h2 id="h-hist">Winners
+          <span class="row mini">
+            <button type="button" class="btn small" id="copyBtn">Copy</button>
+            <button type="button" class="btn small" id="histClear">Clear</button>
+          </span>
+        </h2>
+        <div class="history" id="history"></div>
+      </section>
+    </aside>
+  </main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>window.APP_CONFIG = {"key": "seafarers-wheel", "spinLabel": "Set sail", "busyLabel": "Sailing...", "confetti": ["#e5b64a", "#c85a14", "#1c7c8c", "#f1e8cf", "#9a031e"]};</script>
+<script>
+(function () {
+  'use strict';
+  var TAU = Math.PI * 2;
+  var SAMPLE = ["Aiko","Mateo","Priya","Liam","Sofia","Kenji","Amara","Noah","Mei","Oliver",
+    "Zainab","Lucas","Hana","Ethan","Isabella","Ravi","Chloe","Mohammed","Yuki","Emma",
+    "Diego","Nia","Jack","Anika","Leo","Fatima","Henry","Sakura","Omar","Grace",
+    "Arjun","Camila","Felix","Leila","Daniel","Mina","Samuel","Tara","Hugo","Ines",
+    "Kai","Lena","Marcus","Nadia","Owen","Paloma","Quinn","Rosa","Sven","Talia",
+    "Umar","Vera","Wei","Ximena","Yusuf","Zoe","Andre","Bella","Carlos","Dina",
+    "Elias","Farah","Gabriel","Hiro","Ingrid","Jamal","Kira","Luca","Maya","Nico",
+    "Olga","Pedro","Rhea","Sana","Theo","Uma","Victor","Willa","Xavier","Yara",
+    "Zane","Alma","Bruno","Cleo","Dev","Esme","Finn","Gia","Hassan","Iris",
+    "Jonas","Keiko","Lior","Mira","Nolan","Orla","Pablo","Rina","Soren","Tess",
+    "Uriel","Vivek","Wren","Yael","Zara","Amir","Bianca","Cyrus","Dalia","Enzo",
+    "Freya","Gus","Hanna","Idris","Jade","Kofi","Lila","Milo","Noor","Otto","Pia","Rafa","Sia"];
+
+  var reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  /* unbiased secure integer in [0, n) */
+  function rnd(n) {
+    if (n <= 1) return 0;
+    var max = Math.floor(4294967296 / n) * n, buf = new Uint32Array(1), x;
+    do { crypto.getRandomValues(buf); x = buf[0]; } while (x >= max);
+    return x % n;
+  }
+  function rand01() { return rnd(1000000) / 1000000; }
+  function shuffled(a) {
+    var b = a.slice();
+    for (var i = b.length - 1; i > 0; i--) {
+      var j = rnd(i + 1), t = b[i]; b[i] = b[j]; b[j] = t;
+    }
+    return b;
+  }
+  /* newline separated if there is any newline, otherwise comma/semicolon/tab */
+  function parse(text, dedupe) {
+    var raw = text.indexOf('\n') >= 0 ? text.split(/\r?\n/) : text.split(/[,;\t]+/);
+    var out = [], seen = Object.create(null);
+    for (var i = 0; i < raw.length; i++) {
+      var s = raw[i].replace(/\s+/g, ' ').trim();
+      if (!s) continue;
+      if (dedupe) { var k = s.toLowerCase(); if (seen[k]) continue; seen[k] = 1; }
+      out.push(s);
+    }
+    return out;
+  }
+
+  /* theme */
+  var mqDark = window.matchMedia('(prefers-color-scheme: dark)');
+  var themeCbs = [];
+  function isDark() {
+    var t = document.documentElement.getAttribute('data-theme');
+    if (t === 'dark') return true;
+    if (t === 'light') return false;
+    return mqDark.matches;
+  }
+  function onTheme(cb) { themeCbs.push(cb); }
+  function fireTheme() { themeCbs.forEach(function (f) { f(); }); }
+  if (mqDark.addEventListener) mqDark.addEventListener('change', fireTheme);
+  else if (mqDark.addListener) mqDark.addListener(fireTheme);
+  new MutationObserver(fireTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+
+  /* colour helpers */
+  function hexToRgb(h) {
+    h = h.replace('#', '');
+    if (h.length === 3) h = h.split('').map(function (c) { return c + c; }).join('');
+    var n = parseInt(h, 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  function lum(h) {
+    var c = hexToRgb(h).map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  }
+  function textOn(h, dark, light) {
+    var L = lum(h);
+    return (1.05 / (L + 0.05)) >= ((L + 0.05) / 0.06) ? (light || '#ffffff') : (dark || '#0b1b2b');
+  }
+
+  /* sound */
+  var sound = { on: true };
+  var actx = null, lastTick = 0;
+  function audio() {
+    if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { actx = null; } }
+    if (actx && actx.state === 'suspended') { actx.resume().catch(function () {}); }
+    return actx;
+  }
+  function beep(freq, dur, vol, type, delay) {
+    if (!sound.on) return;
+    var a = audio(); if (!a) return;
+    try {
+      var o = a.createOscillator(), g = a.createGain(), t = a.currentTime + (delay || 0);
+      o.type = type || 'square'; o.frequency.value = freq;
+      g.gain.setValueAtTime(vol || 0.03, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + dur + 0.02);
+    } catch (e) {}
+  }
+  function tick() {
+    var now = performance.now();
+    if (now - lastTick < 45) return;
+    lastTick = now;
+    beep(820 + Math.random() * 80, 0.04, 0.025, 'square');
+  }
+  function fanfare() {
+    [523, 659, 784, 1047].forEach(function (f, i) { beep(f, 0.22, 0.05, 'triangle', i * 0.11); });
+  }
+  function alarm() {
+    [0, 0.25, 0.5].forEach(function (d) { beep(988, 0.18, 0.06, 'square', d); });
+  }
+  function unlockAudio() { audio(); }
+
+  /* confetti */
+  var cfCv = null, cfRaf = 0;
+  function confetti(colors) {
+    if (reduce) return;
+    if (!cfCv) {
+      cfCv = document.createElement('canvas');
+      cfCv.className = 'confetti';
+      cfCv.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(cfCv);
+    }
+    var ctx = cfCv.getContext('2d'), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = cfCv.width = Math.floor(innerWidth * dpr), h = cfCv.height = Math.floor(innerHeight * dpr);
+    var parts = [];
+    for (var i = 0; i < 160; i++) {
+      parts.push({
+        x: rand01() * w, y: -rand01() * h * 0.35,
+        vx: (rand01() - 0.5) * 4 * dpr, vy: (2 + rand01() * 4) * dpr,
+        s: (5 + rand01() * 7) * dpr, r: rand01() * TAU, vr: (rand01() - 0.5) * 0.4,
+        c: colors[rnd(colors.length)]
+      });
+    }
+    var t0 = 0;
+    cancelAnimationFrame(cfRaf);
+    function step(now) {
+      if (!t0) t0 = now;
+      ctx.clearRect(0, 0, w, h);
+      var alive = false;
+      for (var i = 0; i < parts.length; i++) {
+        var p = parts[i];
+        p.x += p.vx; p.y += p.vy; p.vy += 0.06 * dpr; p.r += p.vr;
+        if (p.y < h + 20) alive = true;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r);
+        ctx.fillStyle = p.c; ctx.fillRect(-p.s / 2, -p.s / 3, p.s, p.s * 0.6);
+        ctx.restore();
+      }
+      if (alive && now - t0 < 4500) cfRaf = requestAnimationFrame(step);
+      else ctx.clearRect(0, 0, w, h);
+    }
+    cfRaf = requestAnimationFrame(step);
+  }
+
+  function fmtClock(ms) {
+    var s = Math.ceil(ms / 1000), m = Math.floor(s / 60), r = s % 60;
+    return m + ':' + (r < 10 ? '0' : '') + r;
+  }
+  function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
+
+  window.Core = {
+    TAU: TAU, SAMPLE: SAMPLE, reduce: reduce, rnd: rnd, rand01: rand01, shuffled: shuffled, parse: parse,
+    isDark: isDark, onTheme: onTheme, cssVar: cssVar, textOn: textOn, sound: sound,
+    tick: tick, beep: beep, fanfare: fanfare, alarm: alarm, unlockAudio: unlockAudio,
+    confetti: confetti, fmtClock: fmtClock, clamp: clamp
+  };
+})();
+
+</script>
+<script>
+/* Wheel engine. A skin supplies: pad(size), hubR(R), sep, palette(dark), refresh(Core), under(ctx, s), over(ctx, s) */
+function makeWheel(skin) {
+  var C = window.Core, TAU = Math.PI * 2;
+  var host, cv, ctx, body = document.createElement('canvas'), bctx = body.getContext('2d');
+  var names = [], n = 0, angle = C.rand01() * TAU, dpr = 1, size = 320, R = 120, pad = 30;
+  var hi = -1, hiT0 = 0, spinning = false, kick = 0, raf = 0, lastIdx = -1;
+
+  function mod(a, m) { return ((a % m) + m) % m; }
+  function idxAt(a) { return n ? Math.floor(mod(-Math.PI / 2 - a, TAU) / (TAU / n)) % n : -1; }
+
+  function colorFor(i, pal) {
+    var k = i % pal.length;
+    if (n > 1 && i === n - 1 && k === 0) k = pal.length > 2 ? 2 : 1;
+    return pal[k];
+  }
+  function fit(s, maxW) {
+    var w = bctx.measureText(s).width;
+    if (w <= maxW) return s;
+    var k = Math.max(1, Math.floor(s.length * maxW / w) - 1);
+    s = s.slice(0, k).replace(/\s+$/, '') + '…';
+    while (s.length > 2 && bctx.measureText(s).width > maxW) s = s.slice(0, -2) + '…';
+    return s;
+  }
+
+  function renderBody() {
+    var px = Math.max(2, Math.round(2 * R * dpr));
+    body.width = px; body.height = px;
+    bctx.setTransform(dpr, 0, 0, dpr, R * dpr, R * dpr);
+    var pal = skin.palette(C.isDark());
+    if (!n) {
+      bctx.beginPath(); bctx.arc(0, 0, R, 0, TAU); bctx.fillStyle = pal[0]; bctx.fill();
+      return;
+    }
+    var seg = TAU / n, i, col;
+    for (i = 0; i < n; i++) {
+      col = colorFor(i, pal);
+      bctx.beginPath(); bctx.moveTo(0, 0); bctx.arc(0, 0, R, i * seg, (i + 1) * seg + 0.004); bctx.closePath();
+      bctx.fillStyle = col; bctx.fill();
+    }
+    if (n <= 120) {
+      bctx.strokeStyle = skin.sep; bctx.lineWidth = n <= 40 ? 1.6 : 0.7;
+      for (i = 0; i < n; i++) {
+        bctx.beginPath(); bctx.moveTo(0, 0); bctx.lineTo(Math.cos(i * seg) * R, Math.sin(i * seg) * R); bctx.stroke();
+      }
+    }
+    var hubR = skin.hubR(R), fs = Math.min(R * 0.085, seg * R * 0.62 * 0.62);
+    if (fs >= 6.5) {
+      bctx.font = '700 ' + fs + 'px ' + (C.cssVar('--font-body') || 'sans-serif');
+      bctx.textAlign = 'right'; bctx.textBaseline = 'middle';
+      var maxW = R - hubR * 1.35 - fs * 1.4 - 8;
+      for (i = 0; i < n; i++) {
+        bctx.save(); bctx.rotate((i + 0.5) * seg);
+        bctx.fillStyle = C.textOn(colorFor(i, pal));
+        bctx.fillText(fit(names[i], maxW), R - fs * 0.9 - 6, 0);
+        bctx.restore();
+      }
+    }
+  }
+
+  function draw(now) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, size, size);
+    var st = { cx: size / 2, R: R, pad: pad, size: size, angle: angle, now: now || 0, spinning: spinning, kick: kick, n: n, hubR: skin.hubR(R) };
+    skin.under(ctx, st);
+    ctx.save(); ctx.translate(st.cx, st.cx); ctx.rotate(angle);
+    ctx.drawImage(body, -R, -R, 2 * R, 2 * R);
+    if (hi >= 0 && n) {
+      var seg = TAU / n, pulse = hiT0 && now - hiT0 < 4500 ? 0.5 + 0.5 * Math.sin((now - hiT0) / 140) : 1;
+      ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.moveTo(0, 0); ctx.arc(0, 0, R, hi * seg, (hi + 1) * seg); ctx.closePath();
+      ctx.fillStyle = 'rgba(0,0,0,0.42)'; ctx.fill('evenodd');
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, R, hi * seg, (hi + 1) * seg); ctx.closePath();
+      ctx.lineWidth = Math.max(2.5, R * 0.014); ctx.lineJoin = 'round';
+      ctx.strokeStyle = 'rgba(255,255,255,' + (0.55 + 0.45 * pulse) + ')'; ctx.stroke();
+    }
+    ctx.restore();
+    skin.over(ctx, st);
+  }
+
+  function layout() {
+    size = Math.max(240, Math.min(host.clientWidth || 320, 640));
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(size * dpr); cv.height = Math.round(size * dpr);
+    cv.style.width = size + 'px'; cv.style.height = size + 'px';
+    pad = skin.pad(size); R = size / 2 - pad;
+    renderBody(); draw(performance.now());
+  }
+  function recolor() { skin.refresh(C); renderBody(); draw(performance.now()); }
+
+  return {
+    init: function (el) {
+      host = el; host.classList.add('wheel-wrap');
+      cv = document.createElement('canvas'); cv.className = 'wheel'; cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'Spinning wheel of names');
+      host.appendChild(cv); ctx = cv.getContext('2d');
+      skin.refresh(C);
+      if (window.ResizeObserver) new ResizeObserver(layout).observe(host); else window.addEventListener('resize', layout);
+      C.onTheme(recolor);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { renderBody(); draw(performance.now()); });
+      layout();
+    },
+    setNames: function (list) {
+      if (spinning) return;
+      names = list; n = list.length; hi = -1; hiT0 = 0;
+      renderBody(); draw(performance.now());
+    },
+    spin: function (o) {
+      cancelAnimationFrame(raf);
+      names = o.names; n = names.length; hi = -1; hiT0 = 0;
+      var seg = TAU / n, off = (C.rnd(760) - 380) / 1000;
+      var finalA = -Math.PI / 2 - (o.winner + 0.5 + off) * seg;
+      var secs = o.duration / 1000;
+      var turns = C.reduce ? 1 : Math.max(3, Math.round(2 + Math.sqrt(secs) * 2.2));
+      var a0 = angle, delta = mod(finalA - a0, TAU) + TAU * turns;
+      var t0 = performance.now(), prev = t0;
+      spinning = true; lastIdx = idxAt(angle);
+      function frame(now) {
+        var t = Math.min(1, Math.max(0, (now - t0) / o.duration)), dt = Math.max(0, now - prev); prev = now;
+        angle = a0 + delta * (1 - Math.pow(1 - t, 3));
+        var idx = idxAt(angle);
+        if (idx !== lastIdx) { lastIdx = idx; kick = 1; C.tick(); }
+        kick = Math.max(0, kick - dt / 140);
+        o.ticker(names[idx]);
+        draw(now);
+        if (t < 1) { raf = requestAnimationFrame(frame); return; }
+        spinning = false; kick = 0; hi = o.winner; hiT0 = now;
+        o.ticker(names[o.winner]);
+        (function pulse(tn) {
+          draw(tn);
+          if (tn - hiT0 < 4500) raf = requestAnimationFrame(pulse);
+        })(now);
+        o.onDone();
+      }
+      raf = requestAnimationFrame(frame);
+    }
+  };
+}
+
+window.Stage = (function () {
+  var TAU = Math.PI * 2, K = {};
+  var skin = {
+    sep: 'rgba(255,248,225,.5)',
+    pad: function (size) { return Math.max(46, size * 0.13); },
+    hubR: function (R) { return R * 0.14; },
+    palette: function (dark) {
+      return dark
+        ? ['#1b7488', '#c4561a', '#0f4c5c', '#a8283a', '#e08a1e', '#3a7ca5', '#6d2a5c', '#2f7f5a']
+        : ['#0f4c5c', '#1c7c8c', '#c85a14', '#9a031e', '#d9801a', '#3a7ca5', '#5f0f40', '#2f6f4f'];
+    },
+    refresh: function (C) {
+      K = { wood: C.cssVar('--wood'), woodDark: C.cssVar('--wood-dark'), brass: C.cssVar('--brass'), brassDark: C.cssVar('--brass-dark'), accent2: C.cssVar('--accent2') };
+    },
+    under: function (ctx, s) {
+      ctx.save(); ctx.translate(s.cx, s.cx);
+      var pegs = 10, r0 = s.R + s.pad * 0.1, r1 = s.R + s.pad * 0.72, w = Math.max(5, s.pad * 0.2);
+      ctx.save(); ctx.rotate(s.angle); ctx.lineCap = 'round';
+      for (var k = 0; k < pegs; k++) {
+        ctx.save(); ctx.rotate(k / pegs * TAU);
+        ctx.beginPath(); ctx.moveTo(r0, 0); ctx.lineTo(r1, 0);
+        ctx.strokeStyle = K.woodDark; ctx.lineWidth = w + 3; ctx.stroke();
+        ctx.strokeStyle = K.wood; ctx.lineWidth = w; ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = Math.max(1, w * 0.22);
+        ctx.beginPath(); ctx.moveTo(r0, -w * 0.18); ctx.lineTo(r1, -w * 0.18); ctx.stroke();
+        ctx.beginPath(); ctx.arc(r1 + w * 0.15, 0, w * 0.82, 0, TAU);
+        ctx.fillStyle = K.brass; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = K.brassDark; ctx.stroke();
+        ctx.restore();
+      }
+      ctx.restore();
+      var rr = s.R + s.pad * 0.1, rw = s.pad * 0.24;
+      ctx.beginPath(); ctx.arc(0, 0, rr, 0, TAU);
+      ctx.lineWidth = rw + 4; ctx.strokeStyle = K.woodDark; ctx.stroke();
+      ctx.lineWidth = rw; ctx.strokeStyle = K.wood; ctx.stroke();
+      ctx.lineWidth = Math.max(1, rw * 0.2); ctx.strokeStyle = 'rgba(255,255,255,.2)';
+      ctx.beginPath(); ctx.arc(0, 0, rr - rw * 0.22, 0, TAU); ctx.stroke();
+      ctx.restore();
+    },
+    over: function (ctx, s) {
+      ctx.save(); ctx.translate(s.cx, s.cx);
+      var h = s.hubR;
+      ctx.beginPath(); ctx.arc(0, 0, h * 1.45, 0, TAU); ctx.fillStyle = K.brass; ctx.fill();
+      ctx.lineWidth = h * 0.18; ctx.strokeStyle = K.brassDark; ctx.stroke();
+      ctx.beginPath();
+      for (var i = 0; i < 16; i++) {
+        var a = i / 16 * TAU - Math.PI / 2, rad = i % 2 ? h * 0.36 : (i % 4 === 0 ? h * 1.2 : h * 0.8);
+        var x = Math.cos(a) * rad, y = Math.sin(a) * rad;
+        if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+      }
+      ctx.closePath(); ctx.fillStyle = K.woodDark; ctx.fill();
+      ctx.beginPath(); ctx.arc(0, 0, h * 0.14, 0, TAU); ctx.fillStyle = K.brass; ctx.fill();
+      ctx.save(); ctx.translate(0, -(s.R + s.pad * 0.98)); ctx.rotate(s.kick * 0.4);
+      var tip = s.pad * 0.98 + 10, hw = s.pad * 0.3;
+      ctx.beginPath(); ctx.moveTo(-hw, 0); ctx.lineTo(hw, 0); ctx.lineTo(hw * 0.55, tip * 0.5); ctx.lineTo(0, tip); ctx.lineTo(-hw * 0.55, tip * 0.5); ctx.closePath();
+      ctx.lineJoin = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = K.woodDark; ctx.fillStyle = K.accent2;
+      ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, tip * 0.2, hw * 0.28, 0, TAU); ctx.fillStyle = K.brass; ctx.fill();
+      ctx.restore();
+      ctx.restore();
+    }
+  };
+  return makeWheel(skin);
+})();
+
+</script>
+<script>
+(function () {
+  'use strict';
+  var Core = window.Core, Stage = window.Stage, CFG = window.APP_CONFIG;
+  function $(id) { return document.getElementById(id); }
+  var ta = $('names'), countEl = $('count'), dupNote = $('dupNote'), dedupe = $('dedupe'), removeWin = $('removeWin'),
+    soundBox = $('sound'), spinBtn = $('spin'), clock = $('clock'), ticker = $('ticker'), resultEl = $('result'),
+    winnerName = $('winnerName'), removeNote = $('removeNote'), durIn = $('dur'), turnIn = $('turnSecs'),
+    turnBox = $('turn'), turnClock = $('turnClock'), turnToggle = $('turnToggle'), turnReset = $('turnReset'),
+    histEl = $('history'), toastEl = $('toast'), fileIn = $('file');
+
+  var store = {
+    get: function (k, d) { try { var v = localStorage.getItem(CFG.key + ':' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set: function (k, v) { try { localStorage.setItem(CFG.key + ':' + k, JSON.stringify(v)); } catch (e) {} }
+  };
+  var clamp = Core.clamp;
+  var busy = false, pendingRemove = null, history = [], clockRaf = 0, toastT = 0, refreshQueued = false;
+
+  function durSecs() { return clamp(parseInt(durIn.value, 10) || 10, 2, 120); }
+  function turnSecs() { return clamp(parseInt(turnIn.value, 10) || 0, 0, 3600); }
+  function lines() { return Core.parse(ta.value, false); }
+  function names() { return Core.parse(ta.value, dedupe.checked); }
+
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastT);
+    toastT = setTimeout(function () { toastEl.classList.remove('show'); }, 2400);
+  }
+
+  /* ---------- restore ---------- */
+  var savedNames = store.get('names', null);
+  ta.value = savedNames === null ? Core.SAMPLE.join('\n') : savedNames;
+  durIn.value = store.get('dur', 10);
+  turnIn.value = store.get('turn', 0);
+  dedupe.checked = store.get('dedupe', false);
+  removeWin.checked = store.get('removeWin', false);
+  soundBox.checked = store.get('sound', true);
+  Core.sound.on = soundBox.checked;
+  $('sampleBtn').textContent = 'Load ' + Core.SAMPLE.length + ' samples';
+
+  /* ---------- names ---------- */
+  function idleTicker() {
+    var n = names().length;
+    ticker.textContent = n < 2 ? 'Add at least 2 names' : n + ' names ready';
+  }
+  function refresh() {
+    var all = lines(), list = names();
+    var uniq = Object.create(null); all.forEach(function (s) { uniq[s.toLowerCase()] = 1; });
+    var dups = all.length - Object.keys(uniq).length;
+    countEl.textContent = list.length + (list.length === 1 ? ' name' : ' names');
+    dupNote.textContent = dups > 0 ? dups + (dups === 1 ? ' duplicate ' : ' duplicates ') + (dedupe.checked ? 'ignored.' : 'in the list.') : '';
+    Stage.setNames(list);
+    if (!busy) idleTicker();
+    store.set('names', ta.value);
+  }
+  function queueRefresh() {
+    if (refreshQueued) return;
+    refreshQueued = true;
+    requestAnimationFrame(function () { refreshQueued = false; refresh(); });
+  }
+  function setText(arr) { ta.value = arr.join('\n'); refresh(); }
+
+  ta.addEventListener('input', queueRefresh);
+  dedupe.addEventListener('change', function () { store.set('dedupe', dedupe.checked); refresh(); });
+  removeWin.addEventListener('change', function () { store.set('removeWin', removeWin.checked); });
+  soundBox.addEventListener('change', function () { Core.sound.on = soundBox.checked; store.set('sound', soundBox.checked); if (soundBox.checked) Core.tick(); });
+
+  $('shuffleBtn').addEventListener('click', function () {
+    var a = lines();
+    if (a.length < 2) { toast('Add at least two names to shuffle.'); return; }
+    setText(Core.shuffled(a));
+    ta.classList.remove('flash'); void ta.offsetWidth; ta.classList.add('flash');
+    ta.scrollTop = 0;
+    toast('Shuffled ' + a.length + ' names.');
+  });
+  $('sortBtn').addEventListener('click', function () {
+    var a = lines();
+    a.sort(function (x, y) { return x.localeCompare(y, undefined, { sensitivity: 'base', numeric: true }); });
+    setText(a); toast('Sorted A to Z.');
+  });
+  $('sampleBtn').addEventListener('click', function () { setText(Core.SAMPLE.slice()); toast('Loaded ' + Core.SAMPLE.length + ' sample names.'); });
+  $('clearBtn').addEventListener('click', function () { ta.value = ''; refresh(); ta.focus(); });
+  fileIn.addEventListener('change', function () {
+    var f = fileIn.files && fileIn.files[0];
+    if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function () {
+      var text = String(rd.result || '');
+      if (/\.csv$/i.test(f.name)) {
+        text = text.split(/\r?\n/).map(function (l) { return l.split(',')[0].replace(/^"|"$/g, ''); }).join('\n');
+      }
+      var list = Core.parse(text, false);
+      setText(list);
+      toast('Imported ' + list.length + ' names.');
+    };
+    rd.readAsText(f);
+    fileIn.value = '';
+  });
+
+  /* ---------- timers: spin time ---------- */
+  function syncChips() {
+    document.querySelectorAll('[data-dur]').forEach(function (b) { b.setAttribute('aria-pressed', String(parseInt(b.getAttribute('data-dur'), 10) === durSecs())); });
+    document.querySelectorAll('[data-turn]').forEach(function (b) { b.setAttribute('aria-pressed', String(parseInt(b.getAttribute('data-turn'), 10) === turnSecs())); });
+  }
+  function showIdleClock() { clock.textContent = Core.fmtClock(durSecs() * 1000); }
+  durIn.addEventListener('input', function () { store.set('dur', durSecs()); syncChips(); if (!busy) showIdleClock(); });
+  durIn.addEventListener('change', function () { durIn.value = durSecs(); });
+  document.querySelectorAll('[data-dur]').forEach(function (b) {
+    b.addEventListener('click', function () { durIn.value = b.getAttribute('data-dur'); store.set('dur', durSecs()); syncChips(); showIdleClock(); });
+  });
+
+  /* ---------- timers: winner's turn ---------- */
+  var turn = { ms: 0, run: false, last: 0, timer: 0 };
+  function renderTurn() {
+    turnClock.textContent = Core.fmtClock(turn.ms);
+    turnToggle.textContent = turn.run ? 'Pause' : (turn.ms <= 0 ? 'Restart' : 'Start turn timer');
+    turnBox.classList.toggle('done', turn.ms <= 0);
+  }
+  function turnStop() { turn.run = false; clearInterval(turn.timer); }
+  function turnPrime() { turnStop(); turn.ms = turnSecs() * 1000; turnBox.hidden = turnSecs() === 0 || resultEl.hidden; renderTurn(); }
+  function turnStep() {
+    var now = performance.now();
+    turn.ms -= now - turn.last; turn.last = now;
+    if (turn.ms <= 0) { turn.ms = 0; turnStop(); Core.alarm(); }
+    renderTurn();
+  }
+  turnToggle.addEventListener('click', function () {
+    Core.unlockAudio();
+    if (turn.run) { turnStop(); renderTurn(); return; }
+    if (turn.ms <= 0) turn.ms = turnSecs() * 1000;
+    turn.run = true; turn.last = performance.now();
+    clearInterval(turn.timer); turn.timer = setInterval(turnStep, 100);
+    renderTurn();
+  });
+  turnReset.addEventListener('click', turnPrime);
+  turnIn.addEventListener('input', function () { store.set('turn', turnSecs()); syncChips(); turnPrime(); });
+  turnIn.addEventListener('change', function () { turnIn.value = turnSecs(); });
+  document.querySelectorAll('[data-turn]').forEach(function (b) {
+    b.addEventListener('click', function () { turnIn.value = b.getAttribute('data-turn'); store.set('turn', turnSecs()); syncChips(); turnPrime(); });
+  });
+
+  /* ---------- history ---------- */
+  function renderHistory() {
+    histEl.textContent = '';
+    if (!history.length) {
+      var p = document.createElement('p'); p.className = 'note'; p.textContent = 'Winners will appear here.'; histEl.appendChild(p); return;
+    }
+    for (var i = history.length - 1; i >= 0; i--) {
+      var row = document.createElement('div'); row.className = 'hrow';
+      var n = document.createElement('span'); n.className = 'n'; n.textContent = String(i + 1);
+      var w = document.createElement('span'); w.textContent = history[i];
+      row.appendChild(n); row.appendChild(w); histEl.appendChild(row);
+    }
+  }
+  $('copyBtn').addEventListener('click', function () {
+    if (!history.length) { toast('No winners yet.'); return; }
+    var text = history.join('\n');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast('Copied ' + history.length + ' winners.'); }, function () { toast('Copy is blocked here. Select the names by hand.'); });
+    } else { toast('Copy is blocked here. Select the names by hand.'); }
+  });
+  $('histClear').addEventListener('click', function () { history = []; renderHistory(); });
+
+  /* ---------- spin ---------- */
+  function setBusy(b) {
+    busy = b;
+    ta.readOnly = b;
+    document.querySelectorAll('.lock').forEach(function (el) { el.disabled = b; });
+    fileIn.disabled = b;
+    spinBtn.disabled = b;
+    spinBtn.textContent = b ? CFG.busyLabel : CFG.spinLabel;
+    document.documentElement.classList.toggle('is-busy', b);
+  }
+  function removeFromList(name) {
+    var a = lines(), i = a.indexOf(name);
+    if (i >= 0) { a.splice(i, 1); setText(a); }
+  }
+  function spin() {
+    if (busy) return;
+    Core.unlockAudio();
+    if (pendingRemove !== null) { removeFromList(pendingRemove); pendingRemove = null; }
+    var list = names();
+    if (list.length < 2) { toast('Add at least two names first.'); ta.focus(); return; }
+    var dur = durSecs() * 1000, winner = Core.rnd(list.length);
+    durIn.value = durSecs();
+    resultEl.hidden = true; turnStop();
+    Stage.setNames(list);
+    setBusy(true);
+    var t0 = performance.now();
+    cancelAnimationFrame(clockRaf);
+    (function loop() {
+      var left = Math.min(dur, Math.max(0, dur - (performance.now() - t0)));
+      clock.textContent = Core.fmtClock(left);
+      if (busy && left > 0) clockRaf = requestAnimationFrame(loop);
+    })();
+    Stage.spin({
+      names: list, winner: winner, duration: dur,
+      ticker: function (s) { ticker.textContent = s; },
+      onDone: function () { finish(list[winner], list.length); }
+    });
+  }
+  function finish(name, total) {
+    cancelAnimationFrame(clockRaf);
+    setBusy(false);
+    showIdleClock();
+    ticker.textContent = name;
+    winnerName.textContent = name;
+    resultEl.hidden = false;
+    history.push(name); renderHistory();
+    removeNote.hidden = !removeWin.checked;
+    pendingRemove = removeWin.checked ? name : null;
+    turnPrime();
+    Core.fanfare();
+    Core.confetti(CFG.confetti);
+  }
+  spinBtn.addEventListener('click', spin);
+
+  /* ---------- boot ---------- */
+  Stage.init($('stage'));
+  syncChips(); showIdleClock(); renderHistory(); refresh();
+})();
+
+</script>
+
+</body></html>
