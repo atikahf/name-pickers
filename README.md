@@ -16,7 +16,7 @@ Six static pages. No build step, no server. Each page is one self-contained HTML
 1. On GitHub, create a new repository (public, unless you have a paid plan).
 2. Upload every file in this folder to the repository root (Add file > Upload files), then commit.
 3. Open Settings > Pages. Under Build and deployment choose "Deploy from a branch", branch `main`, folder `/ (root)`, then Save.
-4. After a minute your site is at `https://YOUR-USERNAME.github.io/REPO-NAME/`.
+4. After a minute your site is at `https://atikahf.github.io/name-pickers/`.
 
 ## Notes
 - Fonts load from Google Fonts. Offline, the pages fall back to system fonts.
