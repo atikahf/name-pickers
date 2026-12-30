@@ -564,7 +564,7 @@ window.Stage = (function () {
       while (run.hopK < run.times.length && t >= run.times[run.hopK]) {
         var hv = run.path[run.hopK]; run.hopK++;
         p = drift(hv, now); ret.tx = p.x; ret.ty = p.y; if (!ret.on) { ret.x = p.x; ret.y = p.y; ret.on = true; }
-        run.o.ticker(names[hv.i]); C.tick();
+        run.o.ticker('Searching…'); C.tick();
       }
     }
     for (i = 0; i < vis.length; i++) {

@@ -533,7 +533,7 @@ window.Stage = (function () {
     run.hot = hot; trail.push({ x: v.x, y: v.y }); if (trail.length > 14) trail.shift();
     pulses.push({ x: v.x, y: v.y, t0: now, hot: hot });
     if (v !== run.win) { v.checked = true; for (var s = 0; s < 5; s++) parts.push({ x: v.x, y: v.y, vx: (Math.random() - 0.5) * 2, vy: -Math.random() * 2, life: 1, kind: 'dirt' }); }
-    run.o.ticker(names[v.i]);
+    run.o.ticker('Digging…');
     C.beep(260 + 900 * hot, 0.07, 0.04, 'sine');
   }
 
